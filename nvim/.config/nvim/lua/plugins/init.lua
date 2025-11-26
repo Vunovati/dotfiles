@@ -219,6 +219,18 @@ return {
     dependencies = { 'williamboman/mason.nvim', 'neovim/nvim-lspconfig' },
     config = function()
       local lsp_config = require('config.lsp')
+      local util = require('lspconfig.util')
+
+      -- Override ts_ls root_dir before mason-lspconfig sets it up
+      vim.lsp.config('ts_ls', {
+        root_dir = function(bufnr, on_dir)
+          local fname = vim.api.nvim_buf_get_name(bufnr)
+          local root = util.root_pattern('package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', '.git')(fname)
+            or util.root_pattern('package.json', 'tsconfig.json', 'jsconfig.json')(fname)
+          on_dir(root or vim.fn.getcwd())
+        end,
+      })
+
       require('mason-lspconfig').setup({
         -- Auto-install these LSP servers
         ensure_installed = {
