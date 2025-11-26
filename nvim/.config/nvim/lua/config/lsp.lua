@@ -104,10 +104,16 @@ M.on_attach = function(client, bufnr)
   -- ========================
   -- Documentation & Hints
   -- ========================
-  -- Show hover documentation (CoC: K)
-  keymap('n', 'K', vim.lsp.buf.hover, vim.tbl_extend('force', opts, { desc = 'Hover documentation' }))
+  -- Show hover documentation with max_width constraint
+  keymap('n', 'K', function()
+    vim.lsp.buf.hover({
+      border = 'rounded',
+      max_width = 80,
+      max_height = 25,
+    })
+  end, vim.tbl_extend('force', opts, { desc = 'Hover documentation' }))
 
-  -- Show signature help (optional, lsp-signature.nvim does this automatically)
+  -- Show signature help in insert mode
   keymap('i', '<C-h>', vim.lsp.buf.signature_help, vim.tbl_extend('force', opts, { desc = 'Signature help' }))
 
   -- ========================
@@ -192,19 +198,13 @@ end
 
 -- ============================================================================
 -- LSP SERVER CAPABILITIES
--- Tell LSP servers what nvim-cmp can do (for better completions)
 -- ============================================================================
 
 M.capabilities = vim.lsp.protocol.make_client_capabilities()
-
--- Add nvim-cmp capabilities if available
-local cmp_lsp_ok, cmp_lsp = pcall(require, 'cmp_nvim_lsp')
-if cmp_lsp_ok then
-  M.capabilities = cmp_lsp.default_capabilities(M.capabilities)
+local blink_ok, blink = pcall(require, 'blink.cmp')
+if blink_ok then
+  M.capabilities = blink.get_lsp_capabilities(M.capabilities)
 end
-
--- Enable snippet support
-M.capabilities.textDocument.completion.completionItem.snippetSupport = true
 
 -- ============================================================================
 -- LSP SERVER CONFIGURATIONS

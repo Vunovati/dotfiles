@@ -6,9 +6,8 @@ require('config.lazy')
 
 require('keybindings')
 
--- LSP & Completion (Native Neovim LSP)
+-- LSP (Native Neovim LSP)
 require('config.lsp') -- LSP server configurations and keybindings
-require('config.cmp') -- nvim-cmp completion setup
 
 -- Ensure LSP keybindings are set up when LSP attaches
 -- This autocmd catches LSP attachment and manually applies our keybindings

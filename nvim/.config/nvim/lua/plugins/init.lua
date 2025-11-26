@@ -278,60 +278,47 @@ return {
     -- Configuration is in lua/config/lsp.lua (loaded from init.lua)
   },
 
-  -- nvim-cmp: Completion engine
-  -- Core completion plugin - everything else plugs into this
-  -- Replaces CoC's completion functionality
+  -- blink.cmp: Fast completion engine
+  -- Replaces nvim-cmp with better performance and built-in sources
   {
-    'hrsh7th/nvim-cmp',
-    event = 'InsertEnter', -- Lazy-load when entering insert mode
-    dependencies = {
-      'hrsh7th/cmp-nvim-lsp', -- LSP completion source
-      'hrsh7th/cmp-buffer', -- Buffer words completion
-      'hrsh7th/cmp-path', -- File path completion
-      'hrsh7th/cmp-cmdline', -- Command-line completion
-      'L3MON4D3/LuaSnip', -- Snippet engine
-      'saadparwaiz1/cmp_luasnip', -- Snippet completion
-      'rafamadriz/friendly-snippets', -- Pre-made snippets
-    },
-    -- Configuration is in lua/config/cmp.lua (loaded from init.lua)
-  },
-
-  -- cmp-nvim-lsp: LSP completion source for nvim-cmp
-  -- Provides completions from LSP servers (function names, variables, etc)
-  { 'hrsh7th/cmp-nvim-lsp', lazy = true },
-
-  -- cmp-buffer: Buffer word completion
-  -- OVERLAP: LSP also suggests words from buffer, but this is smarter about
-  -- finding words across all buffers and handles non-LSP files better
-  { 'hrsh7th/cmp-buffer', lazy = true },
-
-  -- cmp-path: File path completion
-  -- OVERLAP: Some LSP servers provide path completion, but this is more
-  -- reliable and works in all contexts (strings, comments, etc)
-  { 'hrsh7th/cmp-path', lazy = true },
-
-  -- cmp-cmdline: Command-line completion
-  -- Enables Tab completion in Ex mode (`:` commands) and search (`/`)
-  { 'hrsh7th/cmp-cmdline', lazy = true },
-
-  -- LuaSnip: Snippet engine
-  -- Fast snippet engine written in Lua
-  -- Supports VSCode-style snippets from friendly-snippets
-  {
-    'L3MON4D3/LuaSnip',
-    lazy = true,
-    version = 'v2.*',
-    build = 'make install_jsregexp', -- Optional: for regex support
+    'saghen/blink.cmp',
+    lazy = false,
+    version = '1.*',
     dependencies = { 'rafamadriz/friendly-snippets' },
+    opts = {
+      keymap = {
+        preset = 'default',
+        ['<C-j>'] = { 'select_next', 'fallback' },
+        ['<C-k>'] = { 'select_prev', 'fallback' },
+        ['<CR>'] = { 'accept', 'fallback' },
+        ['<C-space>'] = { 'show', 'fallback' },
+        ['<C-e>'] = { 'cancel', 'fallback' },
+        ['<C-d>'] = { 'scroll_documentation_down', 'fallback' },
+        ['<C-u>'] = { 'scroll_documentation_up', 'fallback' },
+      },
+      appearance = { nerd_font_variant = 'mono' },
+      completion = {
+        documentation = {
+          auto_show = true,
+          window = { border = 'rounded' },
+        },
+        menu = { border = 'rounded' },
+      },
+      sources = {
+        default = { 'lsp', 'path', 'snippets', 'buffer' },
+      },
+      signature = {
+        enabled = true,
+        window = {
+          border = 'rounded',
+          max_width = 80,
+          show_documentation = false,
+        },
+      },
+      fuzzy = { implementation = 'prefer_rust_with_warning' },
+    },
+    opts_extend = { 'sources.default' },
   },
-
-  -- cmp_luasnip: Connect LuaSnip to nvim-cmp
-  -- Makes snippets available in completion menu
-  { 'saadparwaiz1/cmp_luasnip', lazy = true },
-
-  -- friendly-snippets: Collection of pre-made snippets
-  -- Provides snippets for many languages (JS/TS, Python, Go, etc)
-  { 'rafamadriz/friendly-snippets', lazy = true },
 
   -- conform.nvim: Async formatter
   -- Modern replacement for formatter.nvim and null-ls formatting
@@ -390,24 +377,6 @@ return {
     dependencies = { 'nvim-tree/nvim-web-devicons' },
     config = function()
       require('trouble').setup({})
-    end,
-  },
-
-  -- lsp-signature.nvim: Show function signature while typing
-  -- Automatically displays function signature with parameter hints
-  -- OVERLAP: LSP has built-in signature help (vim.lsp.buf.signature_help),
-  -- but this makes it automatic and prettier (no need to press a key)
-  {
-    'ray-x/lsp_signature.nvim',
-    event = 'VeryLazy',
-    config = function()
-      require('lsp_signature').setup({
-        bind = true,
-        handler_opts = {
-          border = 'rounded',
-        },
-        hint_enable = false, -- Disable virtual text hints (can be noisy)
-      })
     end,
   },
 
@@ -558,6 +527,16 @@ return {
   {
     'napmn/react-extract.nvim',
     cmd = { 'ReactExtract', 'ReactExtractToFile' },
+  },
+
+  -- Copy file path and line references
+  {
+    'cajames/copy-reference.nvim',
+    opts = {},
+    keys = {
+      { 'yr', '<cmd>CopyReference file<cr>', mode = { 'n', 'v' }, desc = 'Copy file path' },
+      { 'yrr', '<cmd>CopyReference line<cr>', mode = { 'n', 'v' }, desc = 'Copy file:line reference' },
+    },
   },
 
   -- Git linker (lazy-load on keys)
