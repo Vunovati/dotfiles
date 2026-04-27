@@ -32,7 +32,6 @@
 
 # Images
 *.jp*g
-*.png
 *.bmp
 
 # LaTeX

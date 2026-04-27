@@ -42,22 +42,17 @@ vim.diagnostic.config({
     focusable = false,
     style = 'minimal',
     border = 'rounded',
-    source = 'always',
+    source = true,
     header = '',
     prefix = '',
   },
 })
 
 -- ============================================================================
--- LSP HANDLERS
--- Customize how LSP UI elements are displayed
+-- LSP UI
+-- Borders for hover/signature are passed at call sites (see keymaps below).
+-- vim.lsp.with() / vim.lsp.handlers overrides were removed in Nvim 0.12.
 -- ============================================================================
-
--- Hover window with border
-vim.lsp.handlers['textDocument/hover'] = vim.lsp.with(vim.lsp.handlers.hover, { border = 'rounded' })
-
--- Signature help window with border
-vim.lsp.handlers['textDocument/signatureHelp'] = vim.lsp.with(vim.lsp.handlers.signature_help, { border = 'rounded' })
 
 -- ============================================================================
 -- LSP KEYBINDINGS
@@ -75,7 +70,7 @@ M.on_attach = function(client, bufnr)
   -- Go to definition with fallback to implementation (CoC: gd)
   keymap('n', 'gd', function()
     -- Try definition first
-    local params = vim.lsp.util.make_position_params()
+    local params = vim.lsp.util.make_position_params(0, 'utf-8')
     vim.lsp.buf_request(0, 'textDocument/definition', params, function(err, result)
       -- If error or no definition found, fall back to implementation
       if err or not result or vim.tbl_isempty(result) then
@@ -83,11 +78,8 @@ M.on_attach = function(client, bufnr)
         vim.lsp.buf.implementation()
       else
         -- Jump to definition
-        if vim.tbl_islist(result) then
-          vim.lsp.util.jump_to_location(result[1], 'utf-8')
-        else
-          vim.lsp.util.jump_to_location(result, 'utf-8')
-        end
+        local loc = vim.islist(result) and result[1] or result
+        vim.lsp.util.show_document(loc, 'utf-8', { focus = true })
       end
     end)
   end, vim.tbl_extend('force', opts, { desc = 'Go to definition (fallback to implementation)' }))
@@ -114,16 +106,22 @@ M.on_attach = function(client, bufnr)
   end, vim.tbl_extend('force', opts, { desc = 'Hover documentation' }))
 
   -- Show signature help in insert mode
-  keymap('i', '<C-h>', vim.lsp.buf.signature_help, vim.tbl_extend('force', opts, { desc = 'Signature help' }))
+  keymap('i', '<C-h>', function()
+    vim.lsp.buf.signature_help({ border = 'rounded' })
+  end, vim.tbl_extend('force', opts, { desc = 'Signature help' }))
 
   -- ========================
   -- Diagnostics Navigation
   -- ========================
   -- Next diagnostic (CoC: ]d)
-  keymap('n', ']d', vim.diagnostic.goto_next, vim.tbl_extend('force', opts, { desc = 'Next diagnostic' }))
+  keymap('n', ']d', function()
+    vim.diagnostic.jump({ count = 1, float = true })
+  end, vim.tbl_extend('force', opts, { desc = 'Next diagnostic' }))
 
   -- Previous diagnostic (CoC: [d)
-  keymap('n', '[d', vim.diagnostic.goto_prev, vim.tbl_extend('force', opts, { desc = 'Previous diagnostic' }))
+  keymap('n', '[d', function()
+    vim.diagnostic.jump({ count = -1, float = true })
+  end, vim.tbl_extend('force', opts, { desc = 'Previous diagnostic' }))
 
   -- ========================
   -- Code Actions & Refactoring

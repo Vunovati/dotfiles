@@ -49,6 +49,11 @@ vim.o.breakindent = true
 -- Save undo history.
 vim.opt.undofile = true
 
+-- Disable swap/backup (some LSP servers misbehave with them; also avoids E325 on jump-to-def)
+vim.opt.swapfile = false
+vim.opt.backup = false
+vim.opt.writebackup = false
+
 -- Case insensitive searching unless /C or capital in search.
 vim.o.ignorecase = true
 vim.o.smartcase = true
