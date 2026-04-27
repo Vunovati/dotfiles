@@ -75,15 +75,9 @@ vim.api.nvim_create_autocmd('TextYankPost', {
 -- Y yank until the end of line (consistent with D and C behavior)
 vim.api.nvim_set_keymap('n', 'Y', 'y$', { noremap = true })
 
--- Set dark theme if macOS theme is dark, light otherwise.
-local theme = vim.fn.system('defaults read -g AppleInterfaceStyle')
-if string.find(theme, 'Dark') then
-  vim.o.background = 'dark'
-  vim.cmd([[colorscheme catppuccin-mocha]])
-else
-  vim.o.background = 'light'
-  vim.cmd([[colorscheme catppuccin-latte]])
-end
+-- Set dark theme by default on linux.
+vim.o.background = 'dark'
+vim.cmd([[colorscheme catppuccin-mocha]])
 
 -- Manual theme toggle function
 function ToggleTheme()
